@@ -1,72 +1,93 @@
-import { useState, useEffect } from 'react';
-import { fetchExchangeRates } from '../services/nbuApi';
-import CurrencyTable from '../components/CurrencyTable';
+import { useEffect, useMemo, useState } from 'react';
+import { getRatesByDate } from '../services/nbuApi';
 import StatusMessage from '../components/StatusMessage';
+import CurrencyTable from '../components/CurrencyTable';
 
-function RatesPage() {
-  const today = new Date().toISOString().split('T')[0];
+function getLocalTodayString() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
 
-  const [rates, setRates] = useState([]);
+function RatesPage({ favorites, onToggleFavorite }) {
+  const today = useMemo(() => getLocalTodayString(), []);
   const [selectedDate, setSelectedDate] = useState(today);
   const [searchQuery, setSearchQuery] = useState('');
+  const [rates, setRates] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const [favorites, setFavorites] = useState(() => {
-    const saved = localStorage.getItem('nbu_favorites');
-    return saved ? JSON.parse(saved) : ['USD', 'EUR'];
-  });
-
-
-  useEffect(() => {
-    localStorage.setItem('nbu_favorites', JSON.stringify(favorites));
-  }, [favorites]);
-
+  const handleDateChange = (e) => {
+    const value = e.target.value;
+    if (!value) {
+      setSelectedDate(today);
+      return;
+    }
+    setSelectedDate(value > today ? today : value);
+  };
 
   useEffect(() => {
+    let isCancelled = false;
+
     async function loadRates() {
       setLoading(true);
       setError('');
+
       try {
-        const data = await fetchExchangeRates(selectedDate);
-        setRates(data);
+        const data = await getRatesByDate(selectedDate);
+        if (!isCancelled) {
+          setRates(data);
+        }
       } catch (err) {
-        setError(err.message || 'Не вдалося завантажити курси валют.');
+        if (!isCancelled) {
+          setError(err.message || 'Не вдалося завантажити курси валют');
+          setRates([]);
+        }
       } finally {
-        setLoading(false);
+        if (!isCancelled) {
+          setLoading(false);
+        }
       }
     }
 
     loadRates();
+
+    return () => {
+      isCancelled = true;
+    };
   }, [selectedDate]);
 
-  const handleToggleFavorite = (currencyCode) => {
-    setFavorites((prev) =>
-      prev.includes(currencyCode)
-        ? prev.filter((code) => code !== currencyCode)
-        : [...prev, currencyCode]
-    );
-  };
+  const filteredAndSortedRates = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
 
+    const filtered = rates.filter((item) => {
+      if (!query) return true;
+      const nameMatch = item.txt?.toLowerCase().includes(query);
+      const codeMatch = item.cc?.toLowerCase().includes(query);
+      return nameMatch || codeMatch;
+    });
 
-  const filteredRates = rates.filter((item) => {
-    const query = searchQuery.toLowerCase().trim();
-    return (
-      item.txt.toLowerCase().includes(query) ||
-      item.cc.toLowerCase().includes(query)
-    );
-  });
+    return [...filtered].sort((a, b) => {
+      const aFav = favorites.includes(a.cc);
+      const bFav = favorites.includes(b.cc);
+      if (aFav === bFav) {
+        return a.txt.localeCompare(b.txt, 'uk');
+      }
+      return aFav ? -1 : 1;
+    });
+  }, [rates, searchQuery, favorites]);
 
   return (
     <section className="page">
       <h2>Офіційні курси валют НБУ</h2>
 
       <div className="controls-panel">
-        {/* Пошук за назвою або кодом */}
         <div className="control-group">
-          <label htmlFor="search">Пошук валюти:</label>
+          <label htmlFor="currency-search">Пошук валюти:</label>
           <input
-            id="search"
+            id="currency-search"
             type="text"
             placeholder="Наприклад: USD або Долар..."
             value={searchQuery}
@@ -74,35 +95,48 @@ function RatesPage() {
           />
         </div>
 
-        {/* Вибір дати з атрибутом max={today}, щоб заборонити дати в майбутньому */}
         <div className="control-group">
-          <label htmlFor="rate-date">Дата курсу:</label>
+          <div className="date-label-row">
+            <label htmlFor="rate-date">Дата курсу:</label>
+            {selectedDate !== today && (
+              <button
+                type="button"
+                className="link-btn"
+                onClick={() => setSelectedDate(today)}
+              >
+                Повернути сьогодні
+              </button>
+            )}
+          </div>
           <input
             id="rate-date"
             type="date"
             value={selectedDate}
             max={today}
-            onChange={(e) => {
-              if (e.target.value <= today) {
-                setSelectedDate(e.target.value);
-              }
-            }}
+            onChange={handleDateChange}
           />
+          <span className="field-hint">
+            Доступні курси до сьогоднішньої дати включно
+          </span>
         </div>
       </div>
 
-      <StatusMessage
-        loading={loading}
-        error={error}
-        isEmpty={!loading && !error && filteredRates.length === 0}
-        emptyText="За вашим запитом валют не знайдено."
-      />
+      {loading && <StatusMessage type="loading" message="Завантаження курсів валют..." />}
 
-      {!loading && !error && filteredRates.length > 0 && (
+      {!loading && error && <StatusMessage type="error" message={`Помилка: ${error}`} />}
+
+      {!loading && !error && filteredAndSortedRates.length === 0 && (
+        <StatusMessage
+          type="empty"
+          message="За вашим запитом валют не знайдено."
+        />
+      )}
+
+      {!loading && !error && filteredAndSortedRates.length > 0 && (
         <CurrencyTable
-          rates={filteredRates}
+          rates={filteredAndSortedRates}
           favorites={favorites}
-          onToggleFavorite={handleToggleFavorite}
+          onToggleFavorite={onToggleFavorite}
         />
       )}
     </section>
