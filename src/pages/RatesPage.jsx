@@ -12,7 +12,7 @@ function getLocalTodayString() {
   return `${year}-${month}-${day}`;
 }
 
-function RatesPage({ favorites, onToggleFavorite }) {
+function RatesPage({ favorites = [], onToggleFavorite }) {
   const today = useMemo(() => getLocalTodayString(), []);
   const [selectedDate, setSelectedDate] = useState(today);
   const [searchQuery, setSearchQuery] = useState('');
@@ -38,7 +38,7 @@ function RatesPage({ favorites, onToggleFavorite }) {
       try {
         const data = await fetchExchangeRates(selectedDate);
         if (!isCancelled) {
-          setRates(data);
+          setRates(Array.isArray(data) ? data : []);
         }
       } catch (err) {
         if (!isCancelled) {
@@ -61,8 +61,10 @@ function RatesPage({ favorites, onToggleFavorite }) {
 
   const filteredAndSortedRates = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
+    const safeFavorites = Array.isArray(favorites) ? favorites : [];
+    const safeRates = Array.isArray(rates) ? rates : [];
 
-    const filtered = rates.filter((item) => {
+    const filtered = safeRates.filter((item) => {
       if (!query) return true;
       const nameMatch = item.txt?.toLowerCase().includes(query);
       const codeMatch = item.cc?.toLowerCase().includes(query);
@@ -70,10 +72,10 @@ function RatesPage({ favorites, onToggleFavorite }) {
     });
 
     return [...filtered].sort((a, b) => {
-      const aFav = favorites.includes(a.cc);
-      const bFav = favorites.includes(b.cc);
+      const aFav = safeFavorites.includes(a.cc);
+      const bFav = safeFavorites.includes(b.cc);
       if (aFav === bFav) {
-        return a.txt.localeCompare(b.txt, 'uk');
+        return (a.txt || '').localeCompare(b.txt || '', 'uk');
       }
       return aFav ? -1 : 1;
     });
