@@ -541,3 +541,47 @@ x.custom-datepicker {
   color: #d1d5db;
   cursor: not-allowed;
 }
+
+.control-group {
+  align-items: flex-start;
+}
+
+.custom-datepicker {
+  position: relative;
+  width: 100%;
+}
+
+.datepicker-trigger {
+  width: 100%;
+  padding: 10px 12px;
+  background-color: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 15px;
+  color: #111827;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.datepicker-trigger:hover,
+.datepicker-trigger:focus {
+  border-color: #7e22ce;
+  outline: none;
+}
+
+.datepicker-popover {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 6px;
+  width: 300px;
+  background-color: #ffffff;
+  border: 1px solid #d8b4fe;
+  border-radius: 12px;
+  padding: 14px;
+  z-index: 50;
+  box-shadow: 0 10px 25px rgba(107, 33, 168, 0.14);
+}
