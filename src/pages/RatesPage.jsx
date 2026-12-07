@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { getRatesByDate } from '../services/nbuApi';
+import { fetchExchangeRates } from '../services/nbuApi';
 import StatusMessage from '../components/StatusMessage';
 import CurrencyTable from '../components/CurrencyTable';
+import CustomDatePicker from '../components/CustomDatePicker';
 
 function getLocalTodayString() {
   const now = new Date();
@@ -19,13 +20,12 @@ function RatesPage({ favorites, onToggleFavorite }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const handleDateChange = (e) => {
-    const value = e.target.value;
-    if (!value) {
+  const handleDateChange = (nextDate) => {
+    if (!nextDate) {
       setSelectedDate(today);
       return;
     }
-    setSelectedDate(value > today ? today : value);
+    setSelectedDate(nextDate > today ? today : nextDate);
   };
 
   useEffect(() => {
@@ -36,7 +36,7 @@ function RatesPage({ favorites, onToggleFavorite }) {
       setError('');
 
       try {
-        const data = await getRatesByDate(selectedDate);
+        const data = await fetchExchangeRates(selectedDate);
         if (!isCancelled) {
           setRates(data);
         }
@@ -97,7 +97,7 @@ function RatesPage({ favorites, onToggleFavorite }) {
 
         <div className="control-group">
           <div className="date-label-row">
-            <label htmlFor="rate-date">Дата курсу:</label>
+            <label>Дата курсу:</label>
             {selectedDate !== today && (
               <button
                 type="button"
@@ -108,13 +108,13 @@ function RatesPage({ favorites, onToggleFavorite }) {
               </button>
             )}
           </div>
-          <input
-            id="rate-date"
-            type="date"
+
+          <CustomDatePicker
             value={selectedDate}
-            max={today}
+            maxDate={today}
             onChange={handleDateChange}
           />
+
           <span className="field-hint">
             Доступні курси до сьогоднішньої дати включно
           </span>

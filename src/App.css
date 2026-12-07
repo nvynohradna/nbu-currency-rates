@@ -443,3 +443,101 @@ input[type="date"] {
   font-family: inherit;
   cursor: pointer;
 }
+
+x.custom-datepicker {
+  position: relative;
+  width: 100%;
+}
+
+.datepicker-trigger {
+  width: 100%;
+  padding: 10px 12px;
+  background-color: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 15px;
+  color: #111827;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.datepicker-trigger:hover,
+.datepicker-trigger:focus {
+  border-color: #7e22ce;
+  outline: none;
+}
+
+.datepicker-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 300px;
+  background-color: #ffffff;
+  border: 1px solid #d8b4fe;
+  border-radius: 12px;
+  padding: 14px;
+  z-index: 30;
+  box-shadow: 0 10px 25px rgba(107, 33, 168, 0.12);
+}
+
+.datepicker-top {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.datepicker-select {
+  padding: 6px 8px;
+  font-size: 14px;
+  border-radius: 6px;
+}
+
+.datepicker-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.datepicker-weekday {
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b7280;
+  padding: 4px 0;
+}
+
+.datepicker-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.datepicker-day {
+  height: 34px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #1f2937;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.datepicker-day:hover:not(:disabled) {
+  background-color: #f3e8ff;
+  color: #6b21a8;
+}
+
+.datepicker-day.selected {
+  background-color: #7e22ce;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.datepicker-day.disabled {
+  color: #d1d5db;
+  cursor: not-allowed;
+}
