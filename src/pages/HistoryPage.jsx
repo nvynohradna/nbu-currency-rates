@@ -25,6 +25,17 @@ function getDaysAgoString(daysAgo) {
   return formatLocalDate(d);
 }
 
+function formatShortDate(apiDateStr) {
+  if (!apiDateStr) return '';
+  if (apiDateStr.includes('.')) {
+    return apiDateStr.slice(0, 5);
+  }
+  if (apiDateStr.length === 8) {
+    return `${apiDateStr.slice(6, 8)}.${apiDateStr.slice(4, 6)}`;
+  }
+  return apiDateStr;
+}
+
 function HistoryPage() {
   const today = useMemo(() => getDaysAgoString(0), []);
   const defaultStart = useMemo(() => getDaysAgoString(7), []);
@@ -85,17 +96,17 @@ function HistoryPage() {
       .filter((n) => !Number.isNaN(n));
     if (!rates.length) return null;
 
-    return {
-      min: Math.min(...rates),
-      max: Math.max(...rates),
-    };
+    const min = Math.min(...rates);
+    const max = Math.max(...rates);
+
+    return { min, max };
   }, [historyData]);
 
   return (
     <section className="page">
       <h2>Зміна курсу валюти за період</h2>
 
-      <form className="controls-panel history-controls" onSubmit={handleSubmit}>
+      <form className="history-controls" onSubmit={handleSubmit}>
         <div className="control-group">
           <label htmlFor="history-currency">Валюта:</label>
           <select
@@ -129,7 +140,7 @@ function HistoryPage() {
           />
         </div>
 
-        <div className="control-group history-submit-group">
+        <div className="history-submit-group">
           <button type="submit" className="primary-btn">
             Показати динаміку
           </button>
@@ -141,16 +152,51 @@ function HistoryPage() {
       {!loading && error && <StatusMessage type="error" message={`Помилка: ${error}`} />}
 
       {!loading && !error && stats && (
-        <div className="stats-grid">
-          <div className="stat-card">
-            <span className="stat-label">Мінімум за період:</span>
-            <strong className="stat-value">{stats.min.toFixed(4)} грн</strong>
+        <>
+          <div className="stats-grid">
+            <div className="stat-card">
+              <span className="stat-label">Мінімум за період:</span>
+              <strong className="stat-value">{stats.min.toFixed(4)} грн</strong>
+            </div>
+            <div className="stat-card">
+              <span className="stat-label">Максимум за період:</span>
+              <strong className="stat-value">{stats.max.toFixed(4)} грн</strong>
+            </div>
           </div>
-          <div className="stat-card">
-            <span className="stat-label">Максимум за період:</span>
-            <strong className="stat-value">{stats.max.toFixed(4)} грн</strong>
+
+          <div className="chart-card">
+            <h3>Візуальна динаміка курсу</h3>
+            <div className="chart-bars">
+              {historyData.map((item, idx) => {
+                const rateNum = Number(item.rate) || 0;
+                const spread = stats.max - stats.min;
+                const heightPercent =
+                  spread === 0
+                    ? 70
+                    : 25 + ((rateNum - stats.min) / spread) * 75;
+
+                return (
+                  <div
+                    key={`${item.exchangedate || idx}-${idx}`}
+                    className="chart-bar-item"
+                  >
+                    <span className="chart-bar-value">{rateNum.toFixed(2)}</span>
+                    <div className="chart-bar-track">
+                      <div
+                        className="chart-bar-fill"
+                        style={{ height: `${heightPercent}%` }}
+                        title={`${item.exchangedate || ''}: ${rateNum.toFixed(4)} грн`}
+                      />
+                    </div>
+                    <span className="chart-bar-date">
+                      {formatShortDate(item.exchangedate)}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        </>
       )}
     </section>
   );
