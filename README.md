@@ -8,7 +8,7 @@
 - **Розгорнутий застосунок:**[https://nbu-currency-rates.vercel.app/](https://nbu-currency-rates.vercel.app/))
 
 ## Скріншот інтерфейсу
-![Скріншот застосунку](./public/screenshot.png)
+![Скріншот застосунку](./public/screenshot.jpg)
 
 ## Використане API
 - Офіційне відкрите API Національного банку України (`NBUStatService`, формат JSON):  
