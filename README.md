@@ -1,16 +1,28 @@
-# React + Vite
+# Курси валют НБУ (SE038 — Індивідуальний проєкт)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Вебзастосунок на React для перегляду офіційних курсів валют Національного банку України, конвертації валют та аналізу динаміки курсу за обраний період.
 
-Currently, two official plugins are available:
+**Виконала:** Виноградна Надія, група 1П-24
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Посилання
+- **Розгорнутий застосунок:** [https://твій-лінк.vercel.app](https://твій-лінк.vercel.app)
 
-## React Compiler
+## Скріншот інтерфейсу
+![Скріншот застосунку](./public/screenshot.png)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Використане API
+- Офіційне відкрите API Національного банку України (`NBUStatService`, формат JSON):  
+  `https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange`
 
-## Expanding the Oxlint configuration
+## Реалізований функціонал
+1. **Таблиця курсів валют:** перегляд офіційних курсів на сьогодні або обрану дату (майбутні дати заблоковані), миттєвий пошук за назвою чи кодом валюти (USD, EUR тощо).
+2. **Обрані валюти:** можливість закріпити важливі валюти зірочкою вгорі таблиці. Список зберігається у `localStorage` і не зникає після перезавантаження.
+3. **Конвертер валют:** перерахунок `UAH ↔ обрана валюта` з контрольованою формою та валідацією введеної суми.
+4. **Динаміка курсу за період:** побудова простого графіка та детальної таблиці зміни курсу за обраний інтервал дат, розрахунок мінімального та максимального значення.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Інструкція локального запуску
+
+1. Клонувати репозиторій:
+   ```bash
+   git clone [https://github.com/твій-логін/nbu-currency-rates.git](https://github.com/твій-логін/nbu-currency-rates.git)
+   cd nbu-currency-rates
