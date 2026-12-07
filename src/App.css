@@ -297,6 +297,15 @@ select:focus {
   font-size: 13px;
 }
 
+.converter-form {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
 .converter-result {
   margin-top: 8px;
   padding: 16px;
