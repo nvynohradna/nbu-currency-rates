@@ -20,12 +20,22 @@ function RatesPage({ favorites = [], onToggleFavorite }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  const safeFavorites = useMemo(
+    () => (Array.isArray(favorites) ? favorites : []),
+    [favorites]
+  );
+
   const handleDateChange = (nextDate) => {
     if (!nextDate) {
       setSelectedDate(today);
       return;
     }
     setSelectedDate(nextDate > today ? today : nextDate);
+  };
+
+  const handleToggle = (code) => {
+    if (!code || typeof onToggleFavorite !== 'function') return;
+    onToggleFavorite(code);
   };
 
   useEffect(() => {
@@ -42,7 +52,7 @@ function RatesPage({ favorites = [], onToggleFavorite }) {
         }
       } catch (err) {
         if (!isCancelled) {
-          setError(err.message || 'Не вдалося завантажити курси валют');
+          setError(err?.message || 'Не вдалося завантажити курси валют');
           setRates([]);
         }
       } finally {
@@ -61,25 +71,24 @@ function RatesPage({ favorites = [], onToggleFavorite }) {
 
   const filteredAndSortedRates = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    const safeFavorites = Array.isArray(favorites) ? favorites : [];
     const safeRates = Array.isArray(rates) ? rates : [];
 
     const filtered = safeRates.filter((item) => {
       if (!query) return true;
-      const nameMatch = item.txt?.toLowerCase().includes(query);
-      const codeMatch = item.cc?.toLowerCase().includes(query);
-      return nameMatch || codeMatch;
+      const nameMatch = item?.txt?.toLowerCase().includes(query);
+      const codeMatch = item?.cc?.toLowerCase().includes(query);
+      return Boolean(nameMatch || codeMatch);
     });
 
     return [...filtered].sort((a, b) => {
-      const aFav = safeFavorites.includes(a.cc);
-      const bFav = safeFavorites.includes(b.cc);
+      const aFav = safeFavorites.includes(a?.cc);
+      const bFav = safeFavorites.includes(b?.cc);
       if (aFav === bFav) {
-        return (a.txt || '').localeCompare(b.txt || '', 'uk');
+        return (a?.txt || '').localeCompare(b?.txt || '', 'uk');
       }
       return aFav ? -1 : 1;
     });
-  }, [rates, searchQuery, favorites]);
+  }, [rates, searchQuery, safeFavorites]);
 
   return (
     <section className="page">
@@ -137,8 +146,8 @@ function RatesPage({ favorites = [], onToggleFavorite }) {
       {!loading && !error && filteredAndSortedRates.length > 0 && (
         <CurrencyTable
           rates={filteredAndSortedRates}
-          favorites={favorites}
-          onToggleFavorite={onToggleFavorite}
+          favorites={safeFavorites}
+          onToggleFavorite={handleToggle}
         />
       )}
     </section>
