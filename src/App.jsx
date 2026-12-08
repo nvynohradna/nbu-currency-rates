@@ -60,4 +60,4 @@ function App() {
   );
 }
 
-export default App;і
+export default App;
